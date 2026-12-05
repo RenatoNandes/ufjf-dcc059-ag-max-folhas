@@ -2,6 +2,7 @@
 #define GRAFO_HPP
 
 #include <vector>
+#include <string>
 
 class Grafo {
 public:
@@ -16,5 +17,7 @@ public:
 private:
     std::vector<std::vector<int>> adjacencias;
 };
+
+Grafo lerInstancia(const std::string& caminho);
 
 #endif // !GRAFO_HPP
