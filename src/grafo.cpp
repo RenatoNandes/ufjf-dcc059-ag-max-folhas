@@ -2,6 +2,7 @@
 #include <fstream>
 #include <string>
 #include <stdexcept>
+#include <sstream>
 using namespace std;
 
 Grafo::Grafo(int numVertices) {
@@ -43,17 +44,20 @@ Grafo lerInstancia(const string& caminho) {
         throw runtime_error("Erro ao abrir o arquivo: " + caminho);
     }
 
-    string rotulo;
+    string rotulo, linha;
     int V, E;
     arquivo >> rotulo >> V; 
     arquivo >> rotulo >> E;
-    arquivo >> rotulo >> rotulo >> rotulo; 
+    arquivo >> rotulo >> rotulo >> rotulo;
+    getline(arquivo, linha); // Termina a linha de cabeçalho
 
     Grafo grafo(V);
     for (int i = 0; i < E; ++i) {
-        string id;
+        getline(arquivo, linha);
+        string id = "e" + to_string(i + 1);
+        istringstream campos(linha.substr(id.size()));
         int origem, destino;
-        arquivo >> id >> origem >> destino;
+        campos >> origem >> destino;
         grafo.addAresta(origem - 1, destino - 1);
     }
     return grafo;
