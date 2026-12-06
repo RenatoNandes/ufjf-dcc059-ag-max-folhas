@@ -6,6 +6,7 @@
 #include "grafo.hpp"
 #include "verificador.hpp"
 #include "heuristicas.hpp"
+#include "saida.hpp"
 using namespace std;
 
 int main(int argc, char* argv[]) {
@@ -57,5 +58,10 @@ int main(int argc, char* argv[]) {
     cout << "Tempo (s): " << tempo << "\n";
     cout << "Arvore valida: " << (valida ? "sim" : "nao") << "\n";
 
+    cout << "Arvore (cole em csacademy.com/app/graph_editor):\n";
+    imprimirArvore(arvore);
+
+    salvarResultado("resultados/resultados.csv", caminho, algoritmo, semente, folhas, tempo, valida);
+    
     return 0;
 }
