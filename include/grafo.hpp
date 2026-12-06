@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <string>
+#include <utility>
 
 class Grafo {
 public:
@@ -17,6 +18,8 @@ public:
 private:
     std::vector<std::vector<int>> adjacencias;
 };
+
+using Arvore = std::vector<std::pair<int, int>>;
 
 Grafo lerInstancia(const std::string& caminho);
 
