@@ -1,0 +1,121 @@
+#include "heuristicas.hpp"
+#include <algorithm>
+using namespace std;
+
+namespace {
+
+int contarFolhas(const Grafo& grafo, const Arvore& arvore) {
+
+    vector<int> grauNaArvore(grafo.numVertices, 0);
+    for (const auto& aresta : arvore) {
+        ++grauNaArvore[aresta.first];
+        ++grauNaArvore[aresta.second];
+    }
+    int folhas = 0;
+    for (int v = 0; v < grafo.numVertices; ++v) {
+        if (grauNaArvore[v] == 1) {
+            ++folhas;
+        }
+    }
+    return folhas;
+}
+
+Arvore construir(const Grafo& grafo, double alfa, mt19937* gerador) {
+
+    const int n = grafo.numVertices;
+    Arvore arvore;
+    if (n <= 0) {
+        return arvore;
+    }
+    arvore.reserve(n - 1);
+
+    vector<char> naArvore(n, 0);
+    vector<int> ganho(n);
+    for (int v = 0; v < n; ++v) {
+        ganho[v] = grafo.grau(v);
+    }
+
+    auto inserir = [&](int u) {
+        naArvore[u] = 1;
+        for (int w : grafo.getVizinhos(u)) {
+            --ganho[w];
+        }
+    };
+
+    int qtdNaArvore = 0;
+    bool primeiroPasso = true;
+
+    while (qtdNaArvore < n) {
+        vector<int> candidatos;
+        int ganhoMax = -1;
+        int ganhoMin = n + 1;
+        for (int v = 0; v < n; ++v) {
+            bool candidato = primeiroPasso || (naArvore[v] && ganho[v] > 0);
+            if (!candidato) {
+                continue;
+            }
+            candidatos.push_back(v);
+            ganhoMax = max(ganhoMax, ganho[v]);
+            ganhoMin = min(ganhoMin, ganho[v]);
+        }
+        if (candidatos.empty()) {
+            break;
+        }
+
+        int escolhido = -1;
+        if (gerador == nullptr || alfa <= 0.0) {
+            for (int v : candidatos) {
+                if (ganho[v] == ganhoMax) {
+                    escolhido = v;
+                    break;
+                }
+            }
+        } else {
+            double limite = ganhoMax - alfa * (ganhoMax - ganhoMin);
+            vector<int> lrc;
+            for (int v : candidatos) {
+                if (ganho[v] >= limite) {
+                    lrc.push_back(v);
+                }
+            }
+            uniform_int_distribution<int> sorteio(0, (int) lrc.size() - 1);
+            escolhido = lrc[sorteio(*gerador)];
+        }
+
+        if (primeiroPasso) {
+            inserir(escolhido);
+            ++qtdNaArvore;
+            primeiroPasso = false;
+        }
+        for (int w : grafo.getVizinhos(escolhido)) {
+            if (!naArvore[w]) {
+                arvore.push_back({escolhido, w});
+                inserir(w);
+                ++qtdNaArvore;
+            }
+        }
+    }
+    return arvore;
+}
+
+}
+
+Arvore guloso(const Grafo& grafo) {
+
+    return construir(grafo, 0.0, nullptr);
+}
+
+Arvore gulosoRandomizado(const Grafo& grafo, double alfa, int iteracoes, mt19937& gerador) {
+
+    Arvore melhor = construir(grafo, alfa, &gerador);
+    int melhorFolhas = contarFolhas(grafo, melhor);
+    for (int i = 1; i < iteracoes; ++i) {
+        Arvore atual = construir(grafo, alfa, &gerador);
+        int folhas = contarFolhas(grafo, atual);
+        if (folhas > melhorFolhas) {
+            melhor = move(atual);
+            melhorFolhas = folhas;
+        }
+    }
+    return melhor;
+}
