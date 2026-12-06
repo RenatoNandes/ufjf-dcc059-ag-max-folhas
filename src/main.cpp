@@ -1,11 +1,61 @@
 #include <iostream>
+#include <string>
+#include <vector>
+#include <random>
+#include <chrono>
 #include "grafo.hpp"
+#include "verificador.hpp"
+#include "heuristicas.hpp"
 using namespace std;
 
 int main(int argc, char* argv[]) {
-    
-    Grafo g = lerInstancia(argv[1]);
-    cout << "Vertices: " << g.numVertices << "\n";
-    cout << "Grau do vertice 2: " << g.grau(1) << "\n";   // esperado: 5
-    cout << "Aresta 2-30 existe? " << g.arestaExiste(1, 29) << "\n";   // esperado: 1
+
+    if (argc < 3) {
+        cout << "Uso: " << argv[0] << " <instancia> <guloso|randomizado|reativo> [parametros]\n";
+        return 1;
+    }
+
+    string caminho = argv[1];
+    string algoritmo = argv[2];
+    Grafo grafo = lerInstancia(caminho);
+
+    unsigned int semente = chrono::system_clock::now().time_since_epoch().count();
+    if (algoritmo != "guloso" && argc >= 6) {
+        semente = stoul(argv[5]);
+    }
+    mt19937 gerador(semente);
+
+    Arvore arvore;
+    auto inicio = chrono::steady_clock::now();
+
+    if (algoritmo == "guloso") {
+        arvore = guloso(grafo);
+    } else if (algoritmo == "randomizado") {
+        double alfa = stod(argv[3]);
+        int iteracoes = stoi(argv[4]);
+        arvore = gulosoRandomizado(grafo, alfa, iteracoes, gerador);
+    } else if (algoritmo == "reativo") {
+        vector<double> alfas = {0.05, 0.10, 0.20};
+        int iteracoes = stoi(argv[3]);
+        int tamanhoBloco = stoi(argv[4]);
+        arvore = gulosoReativo(grafo, alfas, iteracoes, tamanhoBloco, gerador);
+    } else {
+        cout << "Algoritmo desconhecido: " << algoritmo << "\n";
+        return 1;
+    }
+
+    auto fim = chrono::steady_clock::now();
+    double tempo = chrono::duration<double>(fim - inicio).count();
+
+    int folhas;
+    bool valida = verificarArvore(grafo, arvore, folhas);
+
+    cout << "Instancia: " << caminho << "\n";
+    cout << "Algoritmo: " << algoritmo << "\n";
+    cout << "Semente: " << semente << "\n";
+    cout << "Folhas: " << folhas << "\n";
+    cout << "Tempo (s): " << tempo << "\n";
+    cout << "Arvore valida: " << (valida ? "sim" : "nao") << "\n";
+
+    return 0;
 }
