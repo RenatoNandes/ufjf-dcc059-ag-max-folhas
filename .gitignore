@@ -68,3 +68,12 @@ Testing/
 
 # Context files
 /contexto/
+
+# Executavel gerado pelo make
+max_folhas
+
+# Cache do Python
+__pycache__/
+
+# CSV gerado a cada execucao do programa
+resultados/resultados.csv

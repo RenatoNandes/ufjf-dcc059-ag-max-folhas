@@ -1,0 +1,86 @@
+DCC059 - Teoria dos Grafos - Trabalho 2
+Tema A: Árvore geradora com máximo de folhas
+Grupo: Renato Nandes - 202476043, Bernardo Grijó - 202476004, Lucas Dahbar - 202476028
+
+1. COMPILAR (Linux, precisa de g++ com C++17 e make)
+
+    make
+
+Gera o executável ./max_folhas na raiz do repositório.
+Sem make, o comando equivalente é:
+
+    g++ -std=c++17 -Wall -O2 -Iinclude src/*.cpp -o max_folhas
+
+Para apagar o executável:  make clean
+
+2. EXECUTAR CADA ALGORITMO
+
+Formato geral:
+
+    ./max_folhas <instancia> <algoritmo> [parametros] [semente]
+
+Guloso:
+    ./max_folhas <instancia> guloso
+
+Guloso randomizado:
+    ./max_folhas <instancia> randomizado <alfa> <iteracoes> [semente]
+    alfa      : valor entre 0 e 1
+    iteracoes : número de construções (>= 1)
+
+Guloso randomizado reativo:
+    ./max_folhas <instancia> reativo <alfa1,alfa2,...> <iteracoes> <bloco> [semente]
+    alfas     : lista de alfas separados por vírgula, sem espaços
+    iteracoes : número total de construções (>= 1)
+    bloco     : a cada quantas iterações as probabilidades são atualizadas (>= 1)
+
+Semente: se não for informada, é gerada a partir da data/hora. Ela é
+sempre impressa na tela; para repetir um teste, passe a mesma semente
+como último parâmetro.
+
+Exemplos:
+    ./max_folhas instancias/pequenas/p5_dois_centros.txt guloso
+    ./max_folhas instancias/Existing_Instances/V0030_d10.txt randomizado 0.1 30
+    ./max_folhas instancias/Existing_Instances/V0030_d10.txt randomizado 0.1 30 12345
+    ./max_folhas instancias/Arasbaran_Real_Case/Arasbaran_Real_Case.txt reativo 0.05,0.10,0.20 300 30
+    ./max_folhas instancias/Arasbaran_Real_Case/Arasbaran_Real_Case.txt reativo 0.05,0.10,0.20 300 30 12345
+
+3. SAÍDA
+
+Na tela: instância, algoritmo, semente, número de folhas (recalculado pelo
+verificador e o reportado pela heurística), tempo em segundos, se a árvore
+foi aprovada pelo verificador, e as arestas da árvore no formato
+"u v" (uma por linha), que pode ser colado em
+https://csacademy.com/app/graph_editor/ para visualizar.
+
+Em arquivo: cada execução acrescenta uma linha em resultados/resultados.csv
+com data_hora, instancia, algoritmo, alfa, iteracoes, bloco, semente,
+folhas, tempo e valida (1 = aprovada pelo verificador).
+
+4. TESTE NAS INSTÂNCIAS PEQUENAS (ótimo calculado à mão)
+
+    make teste
+
+Roda os 3 algoritmos em instancias/pequenas/. Ótimos esperados:
+    p1_estrela = 5, p2_caminho = 2, p3_ciclo = 2, p4_completo = 4, p5_dois_centros = 6
+
+5. EXPERIMENTOS E TABELAS (scripts auxiliares em Python 3)
+
+Os scripts apenas chamam o executável em C++; precisam de python3 e,
+para a planilha, do pacote openpyxl (pip install openpyxl).
+
+Rodar todos os experimentos (10 execuções por instância e configuração,
+cada uma com semente diferente; alfas 0.05, 0.10 e 0.20; randomizado com
+30 iterações; reativo com 300 iterações e blocos de 30):
+
+    make
+    python3 scripts/experimentos.py
+
+Gera resultados/experimentos.csv (uma linha por execução) e
+resultados/resumo.csv (melhor, média e tempo médio).
+
+Preencher a planilha de desvio percentual:
+
+    python3 scripts/planilha.py --modelo <caminho>/TabelaDesvioPercentual_Trabalho2.xlsx
+
+Gera resultados/planilha_melhor*.xlsx, resultados/planilha_media*.xlsx e
+resultados/tabela_tempo.tex.
