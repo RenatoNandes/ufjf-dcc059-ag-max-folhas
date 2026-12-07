@@ -6,6 +6,6 @@
 
 void imprimirArvore(const Arvore& arvore);
 
-void salvarResultado(const std::string& caminhoCsv, const std::string& instancia, const std::string& algoritmo, unsigned int semente, int folhas, double tempo, bool valida);
+void salvarResultado(const std::string& caminhoCsv, const std::string& instancia, const std::string& algoritmo, const std::string& alfa, const std::string& iteracoes, const std::string& bloco, unsigned int semente, int folhas, double tempo, bool valida);
 
 #endif
