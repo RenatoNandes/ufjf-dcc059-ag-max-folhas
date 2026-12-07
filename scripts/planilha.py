@@ -111,7 +111,7 @@ def salvar_tempos(instancias, dados, destino):
             tempos = []
             for configuracao in COLUNAS:
                 linha = dados[nome].get(configuracao)
-                tempos.append(f"{float(linha['tempo_medio']):.4f}".replace(".", ",") if linha else "-")
+                tempos.append(f"{float(linha['tempo_medio']):.6f}".replace(".", ",") if linha else "-")
             nome_tex = nome.replace("_", "\\_")
             arquivo.write(f"{nome_tex} & " + " & ".join(tempos) + " \\\\\n")
     print(f"Tempos medios em {destino}")
