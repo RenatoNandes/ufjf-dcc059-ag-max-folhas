@@ -3,11 +3,24 @@
 #include <vector>
 #include <random>
 #include <chrono>
+#include <sstream>
 #include "grafo.hpp"
 #include "verificador.hpp"
 #include "heuristicas.hpp"
 #include "saida.hpp"
 using namespace std;
+
+// Converte "0.05,0.10,0.20" em {0.05, 0.10, 0.20}
+vector<double> lerAlfas(const string& texto) {
+
+    vector<double> alfas;
+    stringstream campos(texto);
+    string alfa;
+    while (getline(campos, alfa, ',')) {
+        alfas.push_back(stod(alfa));
+    }
+    return alfas;
+}
 
 int main(int argc, char* argv[]) {
 
@@ -21,8 +34,10 @@ int main(int argc, char* argv[]) {
     Grafo grafo = lerInstancia(caminho);
 
     unsigned int semente = chrono::system_clock::now().time_since_epoch().count();
-    if (algoritmo != "guloso" && argc >= 6) {
-        semente = stoul(argv[5]);
+    // randomizado: semente em argv[5]; reativo: semente em argv[6] (depois dos alfas)
+    int posicaoSemente = (algoritmo == "reativo") ? 6 : 5;
+    if (algoritmo != "guloso" && argc > posicaoSemente) {
+        semente = stoul(argv[posicaoSemente]);
     }
     mt19937 gerador(semente);
 
@@ -36,9 +51,9 @@ int main(int argc, char* argv[]) {
         int iteracoes = stoi(argv[4]);
         solucao = gulosoRandomizado(grafo, alfa, iteracoes, gerador);
     } else if (algoritmo == "reativo") {
-        vector<double> alfas = {0.05, 0.10, 0.20};
-        int iteracoes = stoi(argv[3]);
-        int tamanhoBloco = stoi(argv[4]);
+        vector<double> alfas = lerAlfas(argv[3]);
+        int iteracoes = stoi(argv[4]);
+        int tamanhoBloco = stoi(argv[5]);
         solucao = gulosoReativo(grafo, alfas, iteracoes, tamanhoBloco, gerador);
     } else {
         cout << "Algoritmo desconhecido: " << algoritmo << "\n";

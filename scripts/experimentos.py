@@ -27,7 +27,7 @@ from collections import defaultdict
 from datetime import datetime
 from statistics import mean
 
-# Os mesmos alfas do reativo, definidos no main.cpp
+# Alfas usados no randomizado e passados como parametro para o reativo
 ALFAS = [0.05, 0.10, 0.20]
 ITERACOES_RANDOMIZADO = 30
 ITERACOES_REATIVO = 300
@@ -64,7 +64,8 @@ def montar_comando(exe, instancia, algoritmo, alfa, iteracoes, bloco, semente):
         return [exe, instancia, "guloso"]
     if algoritmo == "randomizado":
         return [exe, instancia, "randomizado", str(alfa), str(iteracoes), str(semente)]
-    return [exe, instancia, "reativo", str(iteracoes), str(bloco), str(semente)]
+    alfas = ",".join(str(a) for a in ALFAS)
+    return [exe, instancia, "reativo", alfas, str(iteracoes), str(bloco), str(semente)]
 
 
 def ler_saida(texto):
