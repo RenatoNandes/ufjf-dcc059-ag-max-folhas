@@ -100,21 +100,25 @@ Arvore construir(const Grafo& grafo, double alfa, mt19937* gerador) {
 
 }
 
-Arvore guloso(const Grafo& grafo) {
+Solucao guloso(const Grafo& grafo) {
 
-    return construir(grafo, 0.0, nullptr);
+    Solucao solucao;
+    solucao.arvore = construir(grafo, 0.0, nullptr);
+    solucao.folhas = contarFolhas(grafo, solucao.arvore);
+    return solucao;
 }
 
-Arvore gulosoRandomizado(const Grafo& grafo, double alfa, int iteracoes, mt19937& gerador) {
+Solucao gulosoRandomizado(const Grafo& grafo, double alfa, int iteracoes, mt19937& gerador) {
 
-    Arvore melhor = construir(grafo, alfa, &gerador);
-    int melhorFolhas = contarFolhas(grafo, melhor);
+    Solucao melhor;
+    melhor.arvore = construir(grafo, alfa, &gerador);
+    melhor.folhas = contarFolhas(grafo, melhor.arvore);
     for (int i = 1; i < iteracoes; ++i) {
-        Arvore atual = construir(grafo, alfa, &gerador);
-        int folhas = contarFolhas(grafo, atual);
-        if (folhas > melhorFolhas) {
+        Solucao atual;
+        atual.arvore = construir(grafo, alfa, &gerador);
+        atual.folhas = contarFolhas(grafo, atual.arvore);
+        if (atual.folhas > melhor.folhas) {
             melhor = move(atual);
-            melhorFolhas = folhas;
         }
     }
     return melhor;

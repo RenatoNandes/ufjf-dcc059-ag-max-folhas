@@ -6,23 +6,6 @@ using namespace std;
 // Expoente que amplifica a diferenca entre os alfas na atualizacao das probabilidades
 static const double DELTA = 10.0;
 
-static int contarFolhas(int numVertices, const Arvore& arvore) {
-
-    vector<int> grauArvore(numVertices, 0);
-    for (const auto& aresta : arvore) {
-        ++grauArvore[aresta.first];
-        ++grauArvore[aresta.second];
-    }
-
-    int folhas = 0;
-    for (int grau : grauArvore) {
-        if (grau == 1) {
-            ++folhas;
-        }
-    }
-    return folhas;
-}
-
 // Sorteia um indice com chance proporcional a probabilidades[i] (roleta)
 static int sortearAlfa(const vector<double>& probabilidades, mt19937& gerador) {
 
@@ -50,37 +33,36 @@ static void atualizarProbabilidades(vector<double>& probabilidades, const vector
     }
 }
 
-Arvore gulosoReativo(const Grafo& grafo, const vector<double>& alfas, int iteracoes, int tamanhoBloco, mt19937& gerador) {
+Solucao gulosoReativo(const Grafo& grafo, const vector<double>& alfas, int iteracoes, int tamanhoBloco, mt19937& gerador) {
 
     int numAlfas = alfas.size();
     vector<double> probabilidades(numAlfas, 1.0 / numAlfas);
     vector<double> somaFolhas(numAlfas, 0.0);
     vector<int> usos(numAlfas, 0);
 
-    Arvore melhorArvore;
-    int melhorFolhas = -1;
+    Solucao melhor;
+    melhor.folhas = -1;
 
     for (int iteracao = 1; iteracao <= iteracoes; ++iteracao) {
 
         int i = sortearAlfa(probabilidades, gerador);
 
         // Uma unica construcao do guloso randomizado com o alfa sorteado
-        Arvore arvore = gulosoRandomizado(grafo, alfas[i], 1, gerador);
-        int folhas = contarFolhas(grafo.numVertices, arvore);
+        Solucao atual = gulosoRandomizado(grafo, alfas[i], 1, gerador);
+        int folhas = atual.folhas;
 
         somaFolhas[i] += folhas;
         ++usos[i];
 
-        if (folhas > melhorFolhas) {
-            melhorFolhas = folhas;
-            melhorArvore = arvore;
+        if (folhas > melhor.folhas) {
+            melhor = atual;
         }
 
         // Fim de bloco: alfas com media melhor ganham mais chance
         if (iteracao % tamanhoBloco == 0) {
-            atualizarProbabilidades(probabilidades, somaFolhas, usos, melhorFolhas);
+            atualizarProbabilidades(probabilidades, somaFolhas, usos, melhor.folhas);
         }
     }
 
-    return melhorArvore;
+    return melhor;
 }
