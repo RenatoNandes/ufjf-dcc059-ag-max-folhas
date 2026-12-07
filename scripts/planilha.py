@@ -62,10 +62,14 @@ def ajustar_formulas(wb):
     resultados = wb["ResultadosObtidos"]
     desvio = wb["DesvioPercentual"]
     for r in range(LINHA_INICIAL, LINHA_INICIAL + MAX_LINHAS):
-        resultados[f"C{r}"] = f"=MAX(D{r}:I{r})"
-        desvio[f"D{r}"] = f'=IF(ISBLANK(ResultadosObtidos!D{r}),"",($C{r}-ResultadosObtidos!D{r})/$C{r})'
+        # best = valor da literatura; sem literatura (Arasbaran), o melhor entre os algoritmos
+        resultados[f"C{r}"] = f"=IF(ISBLANK(D{r}),MAX(E{r}:I{r}),D{r})"
+        # desvio ja em pontos percentuais (x100), porque a aba Desvio_Latex so formata o numero e escreve "\\%" depois
+        desvio[f"D{r}"] = f'=IF(ISBLANK(ResultadosObtidos!D{r}),"-",($C{r}-ResultadosObtidos!D{r})/$C{r}*100)'
+        desvio[f"D{r}"].number_format = "0.00"
         for letra in LETRAS:
-            desvio[f"{letra}{r}"] = f"=($C{r}-ResultadosObtidos!{letra}{r})/$C{r}"
+            desvio[f"{letra}{r}"] = f"=($C{r}-ResultadosObtidos!{letra}{r})/$C{r}*100"
+            desvio[f"{letra}{r}"].number_format = "0.00"
 
     rotulo_reativo = "Reativo\n{" + "; ".join(virgula(a) for a in ALFAS) + "}"
     for aba in (resultados, desvio):
