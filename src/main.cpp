@@ -46,7 +46,6 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Parametros dos algoritmos; os textos vao para o CSV (vazios no guloso)
     double alfa = 0.0;
     vector<double> alfas;
     int iteracoes = 0;
@@ -56,13 +55,12 @@ int main(int argc, char* argv[]) {
     string textoBloco = "";
 
     unsigned int semente = chrono::system_clock::now().time_since_epoch().count();
-    // randomizado: semente em argv[5]; reativo: semente em argv[6] (depois dos alfas)
     int posicaoSemente = (algoritmo == "reativo") ? 6 : 5;
 
     try {
         if (algoritmo == "randomizado") {
             alfa = stod(argv[3]);
-            alfas.push_back(alfa);   // so para a validacao de alfa logo abaixo
+            alfas.push_back(alfa);
             iteracoes = stoi(argv[4]);
             textoAlfa = argv[3];
             textoIteracoes = argv[4];
@@ -112,7 +110,7 @@ int main(int argc, char* argv[]) {
     mt19937 gerador(semente);
 
     Solucao solucao;
-    auto inicio = chrono::steady_clock::now();
+    chrono::steady_clock::time_point inicio = chrono::steady_clock::now();
 
     if (algoritmo == "guloso") {
         solucao = guloso(grafo);
@@ -122,10 +120,9 @@ int main(int argc, char* argv[]) {
         solucao = gulosoReativo(grafo, alfas, iteracoes, tamanhoBloco, gerador);
     }
 
-    auto fim = chrono::steady_clock::now();
+    chrono::steady_clock::time_point fim = chrono::steady_clock::now();
     double tempo = chrono::duration<double>(fim - inicio).count();
 
-    // O verificador recalcula as folhas sem usar nada da heuristica
     int folhas;
     bool arvoreValida = verificarArvore(grafo, solucao.arvore, folhas);
     bool valorConfere = (folhas == solucao.folhas);

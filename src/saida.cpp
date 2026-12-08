@@ -6,7 +6,7 @@ using namespace std;
 
 void imprimirArvore(const Arvore& arvore) {
 
-    for (const auto& aresta : arvore) {
+    for (const pair<int, int>& aresta : arvore) {
         cout << aresta.first + 1 << " " << aresta.second + 1 << "\n";
     }
 }
@@ -21,12 +21,11 @@ string dataHoraAtual() {
 
 void salvarResultado(const string& caminhoCsv, const string& instancia, const string& algoritmo, const string& alfa, const string& iteracoes, const string& bloco, unsigned int semente, int folhas, double tempo, bool valida) {
 
-    // Se o arquivo ainda nao existe (ou esta vazio), escreve o cabecalho antes
     ifstream existente(caminhoCsv);
     bool precisaCabecalho = !existente.is_open() || existente.peek() == EOF;
     existente.close();
 
-    ofstream arquivo(caminhoCsv, ios::app);   // ios::app escreve no final, sem apagar
+    ofstream arquivo(caminhoCsv, ios::app);
     if (!arquivo.is_open()) {
         cout << "Erro ao abrir " << caminhoCsv << "\n";
         return;
@@ -36,7 +35,6 @@ void salvarResultado(const string& caminhoCsv, const string& instancia, const st
         arquivo << "data_hora,instancia,algoritmo,alfa,iteracoes,bloco,semente,folhas,tempo,valida\n";
     }
 
-    // alfa vai entre aspas porque no reativo ele tem virgulas ("0.05,0.10,0.20")
     arquivo << dataHoraAtual() << "," << instancia << "," << algoritmo << ","
             << "\"" << alfa << "\"," << iteracoes << "," << bloco << ","
             << semente << "," << folhas << "," << tempo << "," << (valida ? 1 : 0) << "\n";

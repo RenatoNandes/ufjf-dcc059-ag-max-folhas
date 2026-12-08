@@ -23,4 +23,4 @@ using Arvore = std::vector<std::pair<int, int>>;
 
 Grafo lerInstancia(const std::string& caminho);
 
-#endif // !GRAFO_HPP
+#endif 

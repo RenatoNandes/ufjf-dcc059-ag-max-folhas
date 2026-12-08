@@ -49,7 +49,7 @@ Grafo lerInstancia(const string& caminho) {
     arquivo >> rotulo >> V; 
     arquivo >> rotulo >> E;
     arquivo >> rotulo >> rotulo >> rotulo;
-    getline(arquivo, linha); // Termina a linha de cabeçalho
+    getline(arquivo, linha);
 
     Grafo grafo(V);
     for (int i = 0; i < E; ++i) {

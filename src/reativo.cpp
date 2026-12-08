@@ -22,7 +22,6 @@ static void atualizarProbabilidades(vector<double>& probabilidades, const vector
     double somaQ = 0.0;
 
     for (int i = 0; i < numAlfas; ++i) {
-        // Alfa ainda nao usado recebe q = 1 para continuar sendo explorado
         double media = usos[i] > 0 ? somaFolhas[i] / usos[i] : melhorFolhas;
         q[i] = melhorFolhas > 0 ? pow(media / melhorFolhas, DELTA) : 1.0;
         somaQ += q[i];
@@ -47,7 +46,6 @@ Solucao gulosoReativo(const Grafo& grafo, const vector<double>& alfas, int itera
 
         int i = sortearAlfa(probabilidades, gerador);
 
-        // Uma unica construcao do guloso randomizado com o alfa sorteado
         Solucao atual = gulosoRandomizado(grafo, alfas[i], 1, gerador);
         int folhas = atual.folhas;
 
@@ -58,7 +56,6 @@ Solucao gulosoReativo(const Grafo& grafo, const vector<double>& alfas, int itera
             melhor = atual;
         }
 
-        // Fim de bloco: alfas com media melhor ganham mais chance
         if (iteracao % tamanhoBloco == 0) {
             atualizarProbabilidades(probabilidades, somaFolhas, usos, melhor.folhas);
         }

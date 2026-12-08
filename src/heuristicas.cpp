@@ -7,7 +7,7 @@ namespace {
 int contarFolhas(const Grafo& grafo, const Arvore& arvore) {
 
     vector<int> grauNaArvore(grafo.numVertices, 0);
-    for (const auto& aresta : arvore) {
+    for (const pair<int, int>& aresta : arvore) {
         ++grauNaArvore[aresta.first];
         ++grauNaArvore[aresta.second];
     }
